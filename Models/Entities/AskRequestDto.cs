@@ -2,5 +2,6 @@
 {
     public class AskRequestDto
     {
+        public string Message { get; set; } = default!;
     }
 }

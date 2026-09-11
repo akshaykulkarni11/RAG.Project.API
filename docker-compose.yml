@@ -1,0 +1,74 @@
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: RAG.Project.API
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+
+      AI__OllamaEndpoint: http://ollama:11434
+      AI__ChatModel: llama3.2
+      AI__EmbeddingModel: nomic-embed-text
+
+      Chroma__Endpoint: http://chromadb:8000
+      Chroma__CollectionName: documents
+
+    depends_on:
+      ollama:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+
+    networks:
+      - rag-network
+
+
+  ollama:
+    image: ollama/ollama:latest
+
+    ports:
+      - "11434:11434"
+
+    volumes:
+      - ollama-data:/root/.ollama
+
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+    networks:
+      - rag-network
+
+
+  chromadb:
+    image: chromadb/chroma:1.5.9
+    container_name: chromadb
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - chroma-data:/data
+
+    networks:
+      - rag-network
+
+
+networks:
+  rag-network:
+    driver: bridge
+
+
+volumes:
+  ollama-data:
+  chroma-data:

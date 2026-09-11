@@ -2,5 +2,6 @@
 {
     public class UploadResponseDto
     {
+        public string Message { get; set; } = default!;
     }
 }

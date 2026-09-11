@@ -2,5 +2,6 @@
 {
     public class AskResponseDto
     {
+        public string Answer { get; set; } = default!;
     }
 }
